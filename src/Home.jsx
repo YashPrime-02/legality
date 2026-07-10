@@ -1,0 +1,140 @@
+import { useEffect, useMemo, useState } from "react";
+import { getProducts, getCategories, getProductsByCategory } from "./api";
+
+import ProductCard from "./ProductCard";
+import Filters from "./Filters";
+
+export default function Home() {
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
+
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedBrands, setSelectedBrands] = useState([]);
+
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+
+  const [total, setTotal] = useState(0);
+
+  const [isFetching, setIsFetching] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  useEffect(() => {
+    loadProducts(selectedCategory);
+  }, [selectedCategory]);
+
+  async function loadProducts(category = "") {
+    try {
+      setIsFetching(true);
+      setError("");
+
+      const data = category
+        ? await getProductsByCategory(category)
+        : await getProducts();
+
+      setProducts(data.products);
+      setTotal(data.total);
+
+      const uniqueBrands = [
+        ...new Set(
+          data.products.map((product) => product.brand).filter(Boolean),
+        ),
+      ].sort();
+
+      setBrands(uniqueBrands);
+
+      // Reset brand filter whenever category changes
+      setSelectedBrands([]);
+    } catch (error) {
+      console.error(error);
+      setError("Failed to load products.");
+    } finally {
+      setIsFetching(false);
+    }
+  }
+
+  async function loadCategories() {
+    try {
+      const data = await getCategories();
+      setCategories(data);
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  const filteredProducts = useMemo(() => {
+    let filtered = [...products];
+
+    // Brand Filter
+    if (selectedBrands.length > 0) {
+      filtered = filtered.filter((product) =>
+        selectedBrands.includes(product.brand),
+      );
+    }
+
+    // Min Price
+    if (minPrice !== "") {
+      filtered = filtered.filter(
+        (product) => product.price >= Number(minPrice),
+      );
+    }
+
+    // Max Price
+    if (maxPrice !== "") {
+      filtered = filtered.filter(
+        (product) => product.price <= Number(maxPrice),
+      );
+    }
+
+    return filtered;
+  }, [products, selectedBrands, minPrice, maxPrice]);
+
+  if (error) {
+    return <h2 className="status">{error}</h2>;
+  }
+
+  return (
+    <main className="container">
+      <div className="layout">
+        <Filters
+          categories={categories}
+          brands={brands}
+          selectedCategory={selectedCategory}
+          setSelectedCategory={setSelectedCategory}
+          selectedBrands={selectedBrands}
+          setSelectedBrands={setSelectedBrands}
+          minPrice={minPrice}
+          setMinPrice={setMinPrice}
+          maxPrice={maxPrice}
+          setMaxPrice={setMaxPrice}
+        />
+
+        <section className="content">
+          <div className="page-header">
+            <h1 className="page-title">
+              Products
+              <span>{filteredProducts.length}</span>
+            </h1>
+
+            {isFetching && <div className="loader-dot"></div>}
+          </div>
+
+          <div className="products-grid">
+            {filteredProducts.length > 0 ? (
+              filteredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))
+            ) : (
+              <h3>No products found.</h3>
+            )}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
