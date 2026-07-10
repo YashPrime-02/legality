@@ -6,7 +6,13 @@ const api = axios.create({
 });
 
 export const getProducts = async (limit = 12, skip = 0) => {
-  const response = await api.get(`/products?limit=${limit}&skip=${skip}`);
+  const response = await api.get("/products", {
+    params: {
+      limit,
+      skip,
+    },
+  });
+
   return response.data;
 };
 

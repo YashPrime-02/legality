@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { getProducts, getCategories, getProductsByCategory } from "./api";
-
+import Pagination from "./Pagination";
 import ProductCard from "./ProductCard";
 import Filters from "./Filters";
 
@@ -16,7 +16,9 @@ export default function Home() {
   const [maxPrice, setMaxPrice] = useState("");
 
   const [total, setTotal] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
 
+  const productsPerPage = 12;
   const [isFetching, setIsFetching] = useState(false);
   const [error, setError] = useState("");
 
@@ -28,6 +30,10 @@ export default function Home() {
     loadProducts(selectedCategory);
   }, [selectedCategory]);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, selectedBrands, minPrice, maxPrice]);
+
   async function loadProducts(category = "") {
     try {
       setIsFetching(true);
@@ -35,7 +41,7 @@ export default function Home() {
 
       const data = category
         ? await getProductsByCategory(category)
-        : await getProducts();
+        : await getProducts(194, 0);
 
       setProducts(data.products);
       setTotal(data.total);
@@ -94,6 +100,13 @@ export default function Home() {
     return filtered;
   }, [products, selectedBrands, minPrice, maxPrice]);
 
+  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * productsPerPage,
+    currentPage * productsPerPage,
+  );
+
   if (error) {
     return <h2 className="status">{error}</h2>;
   }
@@ -126,13 +139,19 @@ export default function Home() {
 
           <div className="products-grid">
             {filteredProducts.length > 0 ? (
-              filteredProducts.map((product) => (
+              paginatedProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))
             ) : (
               <h3>No products found.</h3>
             )}
           </div>
+
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            setCurrentPage={setCurrentPage}
+          />
         </section>
       </div>
     </main>

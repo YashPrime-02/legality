@@ -323,3 +323,62 @@ a {
   }
 
 }
+
+
+.pagination{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    gap:10px;
+
+    margin-top:40px;
+
+    flex-wrap:wrap;
+
+}
+
+.pagination button{
+
+    padding:10px 16px;
+
+    border:none;
+
+    border-radius:8px;
+
+    background:#fff;
+
+    cursor:pointer;
+
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
+
+    transition:.2s;
+
+}
+
+.pagination button:hover{
+
+    background:#2874f0;
+
+    color:#fff;
+
+}
+
+.active-page{
+
+    background:#2874f0 !important;
+
+    color:#fff;
+
+}
+
+.pagination button:disabled{
+
+    opacity:.4;
+
+    cursor:not-allowed;
+
+}
