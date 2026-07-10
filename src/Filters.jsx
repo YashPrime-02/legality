@@ -8,11 +8,13 @@ export default function Filters({
   selectedBrands,
   setSelectedBrands,
 
-  minPrice,
-  setMinPrice,
+  minPriceInput,
+  setMinPriceInput,
 
-  maxPrice,
-  setMaxPrice,
+  maxPriceInput,
+  setMaxPriceInput,
+
+  applyPriceFilter,
 }) {
   function handleBrandChange(brand) {
     if (selectedBrands.includes(brand)) {
@@ -59,19 +61,19 @@ export default function Filters({
           <input
             type="number"
             placeholder="Minimum"
-            value={minPrice}
-            onChange={(e) => setMinPrice(e.target.value)}
+            value={minPriceInput}
+            onChange={(e) => setMinPriceInput(e.target.value)}
           />
 
           <input
             type="number"
             placeholder="Maximum"
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
+            value={maxPriceInput}
+            onChange={(e) => setMaxPriceInput(e.target.value)}
           />
         </div>
 
-        <button type="button" className="apply-btn">
+        <button type="button" className="apply-btn" onClick={applyPriceFilter}>
           Apply
         </button>
       </div>

@@ -12,8 +12,13 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedBrands, setSelectedBrands] = useState([]);
 
+  // Actual filter values
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+
+  // Input values
+  const [minPriceInput, setMinPriceInput] = useState("");
+  const [maxPriceInput, setMaxPriceInput] = useState("");
 
   const [total, setTotal] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
@@ -73,6 +78,11 @@ export default function Home() {
     }
   }
 
+  function applyPriceFilter() {
+    setMinPrice(minPriceInput);
+    setMaxPrice(maxPriceInput);
+  }
+
   const filteredProducts = useMemo(() => {
     let filtered = [...products];
 
@@ -121,10 +131,11 @@ export default function Home() {
           setSelectedCategory={setSelectedCategory}
           selectedBrands={selectedBrands}
           setSelectedBrands={setSelectedBrands}
-          minPrice={minPrice}
-          setMinPrice={setMinPrice}
-          maxPrice={maxPrice}
-          setMaxPrice={setMaxPrice}
+          minPriceInput={minPriceInput}
+          setMinPriceInput={setMinPriceInput}
+          maxPriceInput={maxPriceInput}
+          setMaxPriceInput={setMaxPriceInput}
+          applyPriceFilter={applyPriceFilter}
         />
 
         <section className="content">
