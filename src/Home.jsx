@@ -176,7 +176,7 @@ export default function Home() {
 
   return (
     <main className="container">
-      <Navbar search={search} setSearch={setSearch} />
+      {/* <Navbar search={search} setSearch={setSearch} /> */}
       <div className="layout">
         <Filters
           categories={categories}
