@@ -1,27 +1,42 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { getProducts, getCategories, getProductsByCategory } from "./api";
 import Pagination from "./Pagination";
 import ProductCard from "./ProductCard";
 import Filters from "./Filters";
+import Navbar from "./Navbar";
 
 export default function Home() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedCategory, setSelectedCategory] = useState(
+    searchParams.get("category") || "",
+  );
 
-  const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedBrands, setSelectedBrands] = useState([]);
+  const [selectedBrands, setSelectedBrands] = useState(
+    searchParams.get("brands") ? searchParams.get("brands").split(",") : [],
+  );
 
-  // Actual filter values
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
+  const [search, setSearch] = useState(searchParams.get("search") || "");
 
-  // Input values
-  const [minPriceInput, setMinPriceInput] = useState("");
-  const [maxPriceInput, setMaxPriceInput] = useState("");
+  const [minPrice, setMinPrice] = useState(searchParams.get("min") || "");
+
+  const [maxPrice, setMaxPrice] = useState(searchParams.get("max") || "");
+
+  const [minPriceInput, setMinPriceInput] = useState(
+    searchParams.get("min") || "",
+  );
+
+  const [maxPriceInput, setMaxPriceInput] = useState(
+    searchParams.get("max") || "",
+  );
 
   const [total, setTotal] = useState(0);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(
+    Number(searchParams.get("page")) || 1,
+  );
 
   const productsPerPage = 12;
   const [isFetching, setIsFetching] = useState(false);
@@ -37,7 +52,39 @@ export default function Home() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedCategory, selectedBrands, minPrice, maxPrice]);
+  }, [selectedCategory, selectedBrands, minPrice, maxPrice, search]);
+
+  useEffect(() => {
+    const params = {};
+
+    if (search) params.search = search;
+
+    if (selectedCategory) {
+      params.category = selectedCategory;
+    }
+
+    if (selectedBrands.length > 0) {
+      params.brands = selectedBrands.join(",");
+    }
+
+    if (minPrice) params.min = minPrice;
+
+    if (maxPrice) params.max = maxPrice;
+
+    if (currentPage > 1) {
+      params.page = currentPage;
+    }
+
+    setSearchParams(params);
+  }, [
+    search,
+    selectedCategory,
+    selectedBrands,
+    minPrice,
+    maxPrice,
+    currentPage,
+    setSearchParams,
+  ]);
 
   async function loadProducts(category = "") {
     try {
@@ -86,6 +133,12 @@ export default function Home() {
   const filteredProducts = useMemo(() => {
     let filtered = [...products];
 
+    if (search.trim() !== "") {
+      filtered = filtered.filter((product) =>
+        product.title.toLowerCase().includes(search.toLowerCase()),
+      );
+    }
+
     // Brand Filter
     if (selectedBrands.length > 0) {
       filtered = filtered.filter((product) =>
@@ -108,7 +161,7 @@ export default function Home() {
     }
 
     return filtered;
-  }, [products, selectedBrands, minPrice, maxPrice]);
+  }, [products, search, selectedBrands, minPrice, maxPrice]);
 
   const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
 
@@ -123,6 +176,7 @@ export default function Home() {
 
   return (
     <main className="container">
+      <Navbar search={search} setSearch={setSearch} />
       <div className="layout">
         <Filters
           categories={categories}
